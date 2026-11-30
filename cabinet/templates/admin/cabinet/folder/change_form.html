@@ -1,21 +1,20 @@
 {% extends "admin/change_form.html" %}
 
-{% load i18n admin_urls %}
+{% load i18n admin_urls cabinet %}
 
 {% block breadcrumbs %}
-<div class="breadcrumbs">
-<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
-&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
-&rsaquo; {% if has_change_permission %}<a href="{% url opts|admin_urlname:'changelist' %}">{% trans 'Root folder' %}</a>{% else %}{% trans 'Root folder' %}{% endif %}
+{% breadcrumbs %}
+<li><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+<li><a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a></li>
+<li>{% if has_change_permission %}<a href="{% url opts|admin_urlname:'changelist' %}">{% trans 'Root folder' %}</a>{% else %}{% trans 'Root folder' %}{% endif %}</li>
 {% if original %}
   {% for f in original.ancestors_including_self %}
-  &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}?folder__id__exact={{ f.id }}">{{ f }}</a>
+  <li{% if forloop.last %} aria-current="page"{% endif %}><a href="{% url opts|admin_urlname:'changelist' %}?folder__id__exact={{ f.id }}">{{ f }}</a></li>
   {% endfor %}
 {% elif add %}
-  &rsaquo; {% if add %}{% blocktrans with name=_('folder') %}Add {{ name }}{% endblocktrans %}{% endif %}
+  <li aria-current="page">{% blocktrans with name=_('folder') %}Add {{ name }}{% endblocktrans %}</li>
 {% endif %}
-
-</div>
+{% endbreadcrumbs %}
 {% endblock %}
 
 {% block submit_buttons_bottom %}

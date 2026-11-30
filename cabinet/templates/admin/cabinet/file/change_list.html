@@ -1,6 +1,6 @@
 {% extends "admin/change_list.html" %}
 
-{% load admin_urls i18n static %}
+{% load admin_urls cabinet i18n static %}
 
 {# Do not render filters, show the folder tree instead #}
 {% block filters %}
@@ -14,14 +14,14 @@
 
 {# Add parent folders to breadcrumbs #}
 {% block breadcrumbs %}
-<div class="breadcrumbs">
-<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
-&rsaquo; <a href="{% url 'admin:app_list' app_label=cl.opts.app_label %}">{{ cl.opts.app_config.verbose_name }}</a>
-&rsaquo; <a href=".">{% trans 'Root folder' %}</a>
+{% breadcrumbs %}
+<li><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a></li>
+<li><a href="{% url 'admin:app_list' app_label=cl.opts.app_label %}">{{ cl.opts.app_config.verbose_name }}</a></li>
+<li{% if not cabinet.folder %} aria-current="page"{% endif %}>{% if cabinet.folder %}<a href=".">{% trans 'Root folder' %}</a>{% else %}{% trans 'Root folder' %}{% endif %}</li>
 {% for node in cabinet.folder.ancestors_including_self %}
-&rsaquo; {% if forloop.last %}{{ node }}{% else %}<a href="?{{ cabinet.querystring }}&amp;folder__id__exact={{ node.id }}">{{ node }}</a>{% endif %}
+{% if forloop.last %}<li aria-current="page">{{ node }}</li>{% else %}<li><a href="?{{ cabinet.querystring }}&amp;folder__id__exact={{ node.id }}">{{ node }}</a></li>{% endif %}
 {% endfor %}
-</div>
+{% endbreadcrumbs %}
 {% endblock %}
 
 {% block object-tools-items %}

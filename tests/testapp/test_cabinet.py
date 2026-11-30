@@ -122,6 +122,35 @@ class CabinetTestCase(TestCase):
 
         self.assertNoMediaFiles()
 
+    def test_breadcrumbs(self):
+        folder = Folder.objects.create(name="Test")
+        subfolder = Folder.objects.create(name="Sub", parent=folder)
+        c = self.login()
+
+        response = c.get(f"/admin/cabinet/file/?folder__id__exact={subfolder.pk}")
+        crumbs = [
+            '<a href="/admin/">Home</a>',
+            '<a href="/admin/cabinet/">Cabinet media library</a>',
+            '<a href=".">Root folder</a>',
+            f'<a href="?&amp;folder__id__exact={folder.pk}">Test</a>',
+        ]
+        if django.VERSION >= (6, 1):
+            expected = "".join(
+                [
+                    '<ol class="breadcrumbs">',
+                    *(f"<li>{crumb}</li>" for crumb in crumbs),
+                    '<li aria-current="page">Sub</li>',
+                    "</ol>",
+                ]
+            )
+        else:
+            expected = (
+                '<div class="breadcrumbs">'
+                + " &rsaquo; ".join([*crumbs, "Sub"])
+                + "</div>"
+            )
+        self.assertContains(response, expected, html=True)
+
     def test_upload(self):
         folder = Folder.objects.create(name="Test")
         c = self.login()
