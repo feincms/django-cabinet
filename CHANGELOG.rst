@@ -4,6 +4,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+0.24.1 (2026-11-30)
+~~~~~~~~~~~~~~~~~~~
+
 - Fixed the breadcrumbs on Django 6.1, which renders them as an ordered list.
 
 0.24 (2026-11-26)
