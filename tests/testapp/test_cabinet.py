@@ -738,6 +738,24 @@ class CabinetTestCase(TestCase):
         )
         widget.render("file", None)  # Doesn't crash
 
+    def test_raw_id_widget_loads_image_lazily(self):
+        from django.contrib import admin
+
+        from cabinet.fields import CabinetFileRawIdWidget
+
+        folder = Folder.objects.create(name="Root")
+        file = File(folder=folder)
+        with open(self.image1_path, "rb") as image:
+            file.image_file.save("hello.jpg", ContentFile(image.read()))
+
+        widget = CabinetFileRawIdWidget(
+            Stuff._meta.get_field("file").remote_field, admin.site
+        )
+        self.assertIn(
+            f'<img loading="lazy" src="{file.image_file.url}"',
+            widget.render("file", file.pk),
+        )
+
     def test_archive_multiple_dots(self):
         folder = Folder.objects.create(name="Top")
         for _ in range(2):

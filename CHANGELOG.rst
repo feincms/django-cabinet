@@ -4,6 +4,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- Loaded the image preview of the raw ID widget lazily. Forms referencing
+  many large images loaded all of them at full size.
+
 0.24.1 (2026-11-30)
 ~~~~~~~~~~~~~~~~~~~
 
