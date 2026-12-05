@@ -4,6 +4,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+0.25 (2026-12-05)
+~~~~~~~~~~~~~~~~~
+
 - The raw ID widget shows the admin preview of the image (django-imagefield's
   ``preview`` format, 300x300 by default) instead of the original. File models
   without a django-imagefield field show the original image or nothing.
