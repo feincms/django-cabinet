@@ -4,9 +4,32 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import NoReverseMatch, reverse
 from django.utils.text import Truncator
+from imagefield.fields import ImageField
+from imagefield.widgets import processed_url
 
 # Import cabinet.models for the settings.CABINET_FILE_MODEL side-effect
 import cabinet.models  # noqa: F401
+
+
+def preview_url(instance):
+    """
+    Return the URL of the admin preview of the file's image, if it has one
+
+    The file model is swappable, ``image_file`` may be missing or may not be
+    an image field at all. Other image fields than django-imagefield's only
+    have the original.
+    """
+    file = getattr(instance, "image_file", None)
+    field = getattr(file, "field", None)
+    if not file or not isinstance(field, models.ImageField):
+        return ""
+    if not isinstance(field, ImageField):
+        return file.url
+    try:
+        return processed_url(file)
+    except Exception:
+        # Broken images shouldn't break the form showing them
+        return ""
 
 
 class CabinetFileRawIdWidget(ForeignKeyRawIdWidget):
@@ -17,6 +40,7 @@ class CabinetFileRawIdWidget(ForeignKeyRawIdWidget):
         instance = getattr(self, "instance", None)
         context["cabinet"] = {
             "instance": instance,
+            "preview_url": preview_url(instance),
         }
         if context["related_url"]:
             context["related_url"] += "&folder__id__exact={}".format(

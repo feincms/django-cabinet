@@ -36,7 +36,7 @@ dynamic = [
 ]
 dependencies = [
   "django>=3.2",
-  "django-imagefield",
+  "django-imagefield>=0.26",
   "django-tree-queries",
 ]
 optional-dependencies.tests = [

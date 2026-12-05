@@ -738,7 +738,7 @@ class CabinetTestCase(TestCase):
         )
         widget.render("file", None)  # Doesn't crash
 
-    def test_raw_id_widget_loads_image_lazily(self):
+    def test_raw_id_widget_shows_lazy_preview(self):
         from django.contrib import admin
 
         from cabinet.fields import CabinetFileRawIdWidget
@@ -751,9 +751,52 @@ class CabinetTestCase(TestCase):
         widget = CabinetFileRawIdWidget(
             Stuff._meta.get_field("file").remote_field, admin.site
         )
-        self.assertIn(
-            f'<img loading="lazy" src="{file.image_file.url}"',
-            widget.render("file", file.pk),
+        html = widget.render("file", file.pk)
+        # The thumbnail of the PPOI widget, not the original
+        match = re.search(r'<img loading="lazy" src="([^"]+)"', html)
+        self.assertTrue(match)
+        self.assertIn("/__processed__/", match[1])
+        self.assertNotEqual(match[1], file.image_file.url)
+        self.assertTrue(
+            file.image_file.storage.exists(match[1].removeprefix(settings.MEDIA_URL))
+        )
+
+    def test_preview_url_of_other_file_models(self):
+        from types import SimpleNamespace
+
+        from django.db import models
+        from django.db.models.fields.files import FieldFile, ImageFieldFile
+
+        from cabinet.fields import preview_url
+
+        # The file model is swappable and may not have an imagefield field
+        self.assertEqual(preview_url(None), "")
+        self.assertEqual(preview_url(SimpleNamespace()), "")
+        self.assertEqual(
+            preview_url(SimpleNamespace(image_file=None)),
+            "",
+        )
+        self.assertEqual(
+            preview_url(
+                SimpleNamespace(image_file=FieldFile(None, models.FileField(), "a.txt"))
+            ),
+            "",
+        )
+        self.assertEqual(
+            preview_url(
+                SimpleNamespace(
+                    image_file=ImageFieldFile(None, models.ImageField(), "")
+                )
+            ),
+            "",
+        )
+        self.assertEqual(
+            preview_url(
+                SimpleNamespace(
+                    image_file=ImageFieldFile(None, models.ImageField(), "a.png")
+                )
+            ),
+            f"{settings.MEDIA_URL}a.png",
         )
 
     def test_archive_multiple_dots(self):
