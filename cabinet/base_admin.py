@@ -631,6 +631,41 @@ class FileAdminBase(FolderAdminMixin):
             render_folder_tree_nodes(roots, render_label),
         )
 
+    def favorites_cookie_name(self, request):
+        return f"cabinet_favorites_{request.user.pk}"
+
+    def favorite_folders(self, request, queryset):
+        """
+        Return the favorite folders stored in a cookie in the order they were
+        added, with their full path as label. Folders which do not exist or
+        are not in ``queryset`` are ignored.
+        """
+        ids = []
+        cookie = request.COOKIES.get(self.favorites_cookie_name(request), "")
+        for value in cookie.split("."):
+            if value.isdigit() and int(value) not in ids:
+                ids.append(int(value))
+        if not ids:
+            return []
+
+        folders = {
+            folder.pk: folder
+            for folder in queryset.with_tree_fields().filter(pk__in=ids)
+        }
+        names = dict(
+            Folder.objects.filter(
+                pk__in={pk for folder in folders.values() for pk in folder.tree_path}
+            ).values_list("pk", "name")
+        )
+        return [
+            {
+                "folder": folders[pk],
+                "path": " / ".join(names[part] for part in folders[pk].tree_path),
+            }
+            for pk in ids
+            if pk in folders
+        ]
+
     def folder_tree_view(self, request):
         """
         Return the subfolders of a folder in the tree as HTML list items
@@ -682,6 +717,18 @@ class FileAdminBase(FolderAdminMixin):
                     "folder_tree": self.folder_tree(request, folder),
                 }
             )
+            if cabinet_context["folder_tree"] is not None:
+                favorites = self.favorite_folders(
+                    request, self.get_folder_tree_queryset(request, folder)
+                )
+                cabinet_context.update(
+                    {
+                        "favorites": favorites,
+                        "favorites_cookie": self.favorites_cookie_name(request),
+                        "is_favorite": folder is not None
+                        and any(f["folder"].pk == folder.pk for f in favorites),
+                    }
+                )
 
         extra_context_cabinet = {
             "cabinet": cabinet_context,

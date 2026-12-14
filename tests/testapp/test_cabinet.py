@@ -928,6 +928,66 @@ class CabinetTestCase(TestCase):
             content.index(f'data-cabinet-folder="{other.pk}"'),
         )
 
+    def test_favorites(self):
+        root = Folder.objects.create(name="Root")
+        sub = Folder.objects.create(name="Sub", parent=root)
+        other = Folder.objects.create(name="Other")
+        c = self.login()
+        cookie = f"cabinet_favorites_{self.user.pk}"
+
+        response = c.get(f"/admin/cabinet/file/?folder__id__exact={sub.pk}")
+        self.assertNotContains(response, "<h2>Favorites</h2>")
+        self.assertContains(
+            response,
+            f'data-cabinet-favorite="{sub.pk}" data-cabinet-favorites-cookie="{cookie}"'
+            ' aria-pressed="false"',
+        )
+
+        # Favorites are shown in the order they were added; unknown and
+        # invalid ids and duplicates are ignored
+        c.cookies[cookie] = f"{sub.pk}.999.x..{other.pk}.{sub.pk}"
+        response = c.get(f"/admin/cabinet/file/?folder__id__exact={sub.pk}")
+        self.assertContains(response, "<h2>Favorites</h2>")
+        self.assertContains(
+            response,
+            f'<a href="?&amp;folder__id__exact={sub.pk}" data-cabinet-folder="{sub.pk}"'
+            ' class="current">Root / Sub</a>',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            f'<a href="?&amp;folder__id__exact={other.pk}"'
+            f' data-cabinet-folder="{other.pk}">Other</a>',
+            html=True,
+        )
+        self.assertContains(response, 'aria-pressed="true"', 3)
+        content = response.content.decode()
+        self.assertLess(
+            content.index(">Root / Sub<"),
+            content.index(">Other<"),
+        )
+
+        # The cookie of another user is ignored
+        c.cookies[cookie] = ""
+        c.cookies["cabinet_favorites_0"] = str(sub.pk)
+        response = c.get("/admin/cabinet/file/")
+        self.assertNotContains(response, "<h2>Favorites</h2>")
+        self.assertNotContains(response, "data-cabinet-favorite=")
+
+        # Favorites are restricted to the folders in the tree
+        c.cookies[cookie] = f"{sub.pk}.{other.pk}"
+        with patch(
+            "cabinet.admin.FileAdmin.get_folder_tree_queryset",
+            return_value=Folder.objects.exclude(pk=other.pk),
+        ):
+            response = c.get("/admin/cabinet/file/")
+        self.assertContains(response, ">Root / Sub</a>")
+        self.assertNotContains(response, f'data-cabinet-favorite="{other.pk}"')
+
+        # No favorites when searching
+        response = c.get("/admin/cabinet/file/?q=x")
+        self.assertNotContains(response, "<h2>Favorites</h2>")
+
     def test_folder_tree_lazy(self):
         root = Folder.objects.create(name="Root")
         sub = Folder.objects.create(name="Sub", parent=root)

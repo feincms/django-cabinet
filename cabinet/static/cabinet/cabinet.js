@@ -38,6 +38,7 @@ django.jQuery(($) => {
     .at(-1)
 
   initFolderTree()
+  initFavorites()
   initMoveFiles(folder)
 
   if (!folder || !/^\d+$/.test(folder)) {
@@ -165,6 +166,27 @@ function initFolderTree() {
     },
     true,
   )
+}
+
+function initFavorites() {
+  // Favorite folders are stored as a list of folder ids in a cookie which is
+  // read by the server when rendering the folder tree.
+  document.addEventListener("click", (e) => {
+    const button = e.target.closest?.("[data-cabinet-favorite]")
+    if (!button) return
+    const name = button.dataset.cabinetFavoritesCookie
+    const id = button.dataset.cabinetFavorite
+    const cookie = document.cookie
+      .split("; ")
+      .find((c) => c.startsWith(`${name}=`))
+    const ids = cookie ? cookie.slice(name.length + 1).split(".") : []
+    const favorites = ids.includes(id)
+      ? ids.filter((i) => i !== id)
+      : [...ids.filter(Boolean), id]
+    // biome-ignore lint/suspicious/noDocumentCookie: only digits and dots, and the Cookie Store API is too new
+    document.cookie = `${name}=${favorites.join(".")}; path=/; max-age=31536000; samesite=lax`
+    window.location.reload()
+  })
 }
 
 const MOVE_TYPE = "application/x-cabinet-files"

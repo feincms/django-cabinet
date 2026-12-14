@@ -182,6 +182,28 @@ form .aligned .cabinet-folder-tree ul {
   font-weight: bold;
 }
 
+/* Favorite folders */
+.cabinet-sidebar .cabinet-favorites li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5em;
+  padding-left: 0;
+}
+.cabinet-favorite {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--link-fg, #447e9b);
+  font-size: 1em;
+  line-height: inherit;
+  cursor: pointer;
+}
+.cabinet-favorite:hover,
+.cabinet-favorite:focus {
+  color: var(--link-hover-color, #036);
+}
+
 /* Moving files by dragging them onto folders */
 #result_list [draggable="true"] {
   cursor: grab;

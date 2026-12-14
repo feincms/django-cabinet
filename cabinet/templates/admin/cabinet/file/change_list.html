@@ -6,9 +6,35 @@
 {% block filters %}
 {% if cabinet.folder_tree %}
 <nav class="module cabinet-sidebar" aria-label="{% trans 'Folders' %}">
+  {% if cabinet.favorites %}
+  <h2>{% trans 'Favorites' %}</h2>
+  <ul class="cabinet-folder-tree cabinet-favorites">
+    {% for favorite in cabinet.favorites %}
+    <li class="leaf">
+      <a href="?{{ cabinet.querystring }}&amp;folder__id__exact={{ favorite.folder.pk }}" data-cabinet-folder="{{ favorite.folder.pk }}"{% if favorite.folder.pk == cabinet.folder.pk %} class="current"{% endif %}>{{ favorite.path }}</a>
+      <button type="button" class="cabinet-favorite" data-cabinet-favorite="{{ favorite.folder.pk }}" data-cabinet-favorites-cookie="{{ cabinet.favorites_cookie }}" aria-pressed="true" title="{% trans 'Remove from favorites' %}">★</button>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
   <h2>{% trans 'Folders' %}</h2>
   {{ cabinet.folder_tree }}
 </nav>
+{% endif %}
+{% endblock %}
+
+{% block content_title %}
+{% if cabinet.folder and cabinet.favorites_cookie %}
+<h1>
+  {{ title }}
+  {% if cabinet.is_favorite %}
+  <button type="button" class="cabinet-favorite" data-cabinet-favorite="{{ cabinet.folder.pk }}" data-cabinet-favorites-cookie="{{ cabinet.favorites_cookie }}" aria-pressed="true" title="{% trans 'Remove from favorites' %}">★</button>
+  {% else %}
+  <button type="button" class="cabinet-favorite" data-cabinet-favorite="{{ cabinet.folder.pk }}" data-cabinet-favorites-cookie="{{ cabinet.favorites_cookie }}" aria-pressed="false" title="{% trans 'Add to favorites' %}">☆</button>
+  {% endif %}
+</h1>
+{% else %}
+{{ block.super }}
 {% endif %}
 {% endblock %}
 
