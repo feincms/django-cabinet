@@ -10,10 +10,7 @@
   <h2>{% trans 'Favorites' %}</h2>
   <ul class="cabinet-folder-tree cabinet-favorites">
     {% for favorite in cabinet.favorites %}
-    <li class="leaf">
-      <a href="?{{ cabinet.querystring }}&amp;folder__id__exact={{ favorite.folder.pk }}" data-cabinet-folder="{{ favorite.folder.pk }}"{% if favorite.folder.pk == cabinet.folder.pk %} class="current"{% endif %}>{{ favorite.path }}</a>
-      <button type="button" class="cabinet-favorite" data-cabinet-favorite="{{ favorite.folder.pk }}" data-cabinet-favorites-cookie="{{ cabinet.favorites_cookie }}" aria-pressed="true" title="{% trans 'Remove from favorites' %}">★</button>
-    </li>
+    <li class="leaf"><a href="?{{ cabinet.querystring }}&amp;folder__id__exact={{ favorite.folder.pk }}" data-cabinet-folder="{{ favorite.folder.pk }}"{% if favorite.folder.pk == cabinet.folder.pk %} class="current"{% endif %}>{{ favorite.path }}</a></li>
     {% endfor %}
   </ul>
   {% endif %}

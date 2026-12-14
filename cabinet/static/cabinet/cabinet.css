@@ -187,14 +187,7 @@ form .aligned .cabinet-folder-tree ul {
   font-weight: bold;
 }
 
-/* Favorite folders */
-.cabinet-sidebar .cabinet-favorites li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5em;
-  padding-left: 0;
-}
+/* Star next to the folder title for adding or removing favorites */
 .cabinet-favorite {
   border: 0;
   padding: 0;

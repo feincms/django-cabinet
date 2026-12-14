@@ -960,7 +960,7 @@ class CabinetTestCase(TestCase):
             f' data-cabinet-folder="{other.pk}">Other</a>',
             html=True,
         )
-        self.assertContains(response, 'aria-pressed="true"', 3)
+        self.assertContains(response, 'aria-pressed="true"', 1)
         content = response.content.decode()
         self.assertLess(
             content.index(">Root / Sub<"),
