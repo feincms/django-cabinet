@@ -137,14 +137,19 @@ form .aligned .cabinet-folder-tree ul {
   cursor: pointer;
   display: block;
   list-style: none;
+  /* Align wrapped lines of long labels with the text after the chevron */
+  padding-left: 1.3em;
+  text-indent: -1.3em;
 }
 .cabinet-folder-tree details > summary::-webkit-details-marker {
   display: none;
 }
 .cabinet-folder-tree details > summary::before {
   content: "▶";
+  text-indent: 0;
   display: inline-block;
-  width: 1.3em;
+  /* 1.3em of the label's font size */
+  width: calc(1.3em / 0.85);
   text-align: center;
   font-size: 0.85em;
   vertical-align: baseline;
