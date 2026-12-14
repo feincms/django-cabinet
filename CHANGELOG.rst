@@ -4,6 +4,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+0.26 (2026-12-14)
+~~~~~~~~~~~~~~~~~
+
 - Added favorite folders above the folder tree next to the file list. The
   star next to the folder title adds or removes the current folder. Favorites
   are stored in a cookie per browser and user and are drop targets for moving
