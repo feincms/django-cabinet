@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-08 22:12+0100\n"
+"POT-Creation-Date: 2026-12-14 18:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,19 +17,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
 
-#: admin.py:41 base.py:226 templates/admin/cabinet/file/change_list.html:70
+#: admin.py:41 base.py:226 templates/admin/cabinet/file/change_list.html:93
 msgid "file name"
 msgstr "Dateiname"
 
-#: admin.py:49 templates/admin/cabinet/file/change_list.html:74
+#: admin.py:49 templates/admin/cabinet/file/change_list.html:97
 msgid "details"
 msgstr "Details"
 
-#: admin.py:57 base.py:209 templates/admin/cabinet/file/change_list.html:78
+#: admin.py:57 base.py:209 templates/admin/cabinet/file/change_list.html:101
 msgid "created at"
 msgstr "erstellt um"
 
-#: admin.py:61 base.py:210 templates/admin/cabinet/file/change_list.html:82
+#: admin.py:61 base.py:210 templates/admin/cabinet/file/change_list.html:105
 msgid "updated at"
 msgstr "aktualisiert um"
 
@@ -75,7 +75,7 @@ msgstr "Ton"
 
 #: base.py:103
 msgid "SVG"
-msgstr ""
+msgstr "SVG"
 
 #: base.py:104
 msgid "PDF document"
@@ -138,7 +138,7 @@ msgstr ""
 "Caching hilft."
 
 #: base.py:222 base_admin.py:195 models.py:45
-#: templates/admin/cabinet/file/change_list.html:31
+#: templates/admin/cabinet/file/change_list.html:54
 #: templates/admin/cabinet/folder/change_form.html:15
 msgid "folder"
 msgstr "Ordner"
@@ -220,21 +220,21 @@ msgstr "Dateien in Ordner verschieben"
 msgid "The files have been successfully moved."
 msgstr "Die Dateien wurden erfolgreich verschoben."
 
-#: base_admin.py:630 base_admin.py:688
+#: base_admin.py:630 base_admin.py:735
 #: templates/admin/cabinet/file/change_form.html:9
-#: templates/admin/cabinet/file/change_list.html:20
+#: templates/admin/cabinet/file/change_list.html:43
 #: templates/admin/cabinet/folder/change_form.html:9
 msgid "Root folder"
 msgstr "Oberster Ordner"
 
-#: base_admin.py:766
+#: base_admin.py:813
 #, python-format
 msgid "Moved %(count)s file to \"%(folder)s\"."
 msgid_plural "Moved %(count)s files to \"%(folder)s\"."
 msgstr[0] "%(count)s Datei nach «%(folder)s» verschoben."
 msgstr[1] "%(count)s Dateien nach «%(folder)s» verschoben."
 
-#: base_admin.py:812
+#: base_admin.py:861
 msgid "Advanced"
 msgstr "Fortgeschritten"
 
@@ -259,46 +259,58 @@ msgid "copyright"
 msgstr "Copyright"
 
 #: templates/admin/cabinet/file/change_form.html:7
-#: templates/admin/cabinet/file/change_list.html:18
+#: templates/admin/cabinet/file/change_list.html:41
 #: templates/admin/cabinet/folder/change_form.html:7
 msgid "Home"
 msgstr "Start"
 
-#: templates/admin/cabinet/file/change_form.html:21
-#: templates/admin/cabinet/file/change_list.html:31
-#: templates/admin/cabinet/file/change_list.html:39
+#: templates/admin/cabinet/file/change_form.html:19
+#: templates/admin/cabinet/file/change_list.html:54
+#: templates/admin/cabinet/file/change_list.html:62
 #: templates/admin/cabinet/folder/change_form.html:15
 #, python-format
 msgid "Add %(name)s"
 msgstr "%(name)s hinzufügen"
 
 #: templates/admin/cabinet/file/change_list.html:8
-#: templates/admin/cabinet/file/change_list.html:9
+#: templates/admin/cabinet/file/change_list.html:17
 msgid "Folders"
 msgstr "Ordner"
 
-#: templates/admin/cabinet/file/change_list.html:43
+#: templates/admin/cabinet/file/change_list.html:10
+msgid "Favorites"
+msgstr "Favoriten"
+
+#: templates/admin/cabinet/file/change_list.html:28
+msgid "Remove from favorites"
+msgstr "Aus Favoriten entfernen"
+
+#: templates/admin/cabinet/file/change_list.html:30
+msgid "Add to favorites"
+msgstr "Zu Favoriten hinzufügen"
+
+#: templates/admin/cabinet/file/change_list.html:66
 msgid "Upload multiple files"
 msgstr "Mehrere Dateien hochladen"
 
-#: templates/admin/cabinet/file/change_list.html:115
+#: templates/admin/cabinet/file/change_list.html:138
 #, python-format
 msgid "%(num_subfolders)s subfolders, %(num_files)s files"
 msgstr "%(num_subfolders)s Unterordner, %(num_files)s Dateien"
 
-#: templates/admin/cabinet/file/change_list.html:121
+#: templates/admin/cabinet/file/change_list.html:144
 msgid "Change folder"
 msgstr "Ordner ändern"
 
-#: templates/admin/cabinet/file/change_list.html:131
+#: templates/admin/cabinet/file/change_list.html:154
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: templates/admin/cabinet/file/change_list.html:134
+#: templates/admin/cabinet/file/change_list.html:157
 msgid "Upload files by dropping them into the list above."
 msgstr "Dateien oben hinziehen um sie hochzuladen."
 
-#: templates/admin/cabinet/folder/change_form.html:23
+#: templates/admin/cabinet/folder/change_form.html:22
 msgid "Save"
 msgstr "Sichern"
 
