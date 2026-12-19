@@ -10,3 +10,4 @@ dist
 htmlcov
 node_modules
 .venv
+/tests/testapp/media

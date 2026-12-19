@@ -21,7 +21,9 @@ INSTALLED_APPS = [
 MEDIA_URL = "/media/"
 STATIC_URL = "/static/"
 BASEDIR = os.path.dirname(__file__)
-MEDIA_ROOT = os.path.join(BASEDIR, "media/")
+# tox gives each environment its own directory, so that they can run in
+# parallel: the tests delete everything below MEDIA_ROOT
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT") or os.path.join(BASEDIR, "media/")
 STATIC_ROOT = os.path.join(BASEDIR, "static/")
 SECRET_KEY = "supersikret"
 TEMPLATES = [
