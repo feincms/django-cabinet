@@ -847,6 +847,58 @@ class CabinetTestCase(TestCase):
         file.refresh_from_db()
         self.assertEqual(file.folder, hidden)
 
+    def test_folder_choices_and_counts_use_admin_querysets(self):
+        root = Folder.objects.create(name="Root")
+        Folder.objects.create(name="Sub", parent=root)
+        hidden = Folder.objects.create(name="Secret")
+        hidden_sub = Folder.objects.create(name="Secret sub", parent=root)
+        file = File(folder=root)
+        file.download_file.save("hello.txt", ContentFile("Hello"))
+        hidden_file = File(folder=root)
+        hidden_file.download_file.save("hidden.txt", ContentFile("Hello"))
+        c = self.login()
+
+        with hidden_folders(hidden, hidden_sub), hidden_files(hidden_file):
+            response = c.get("/admin/cabinet/file/")
+            self.assertNotContains(response, "Secret")
+            [child] = response.context["cabinet"]["folder_children"]
+            self.assertEqual(child, root)
+            self.assertEqual((child.num_subfolders, child.num_files), (1, 1))
+
+            response = c.get(f"/admin/cabinet/file/?folder__id__exact={root.pk}")
+            self.assertNotContains(response, "Secret")
+
+            response = c.get(
+                f"/admin/cabinet/file/folder-tree/?folder__id__exact={root.pk}"
+            )
+            self.assertContains(response, "Sub")
+            self.assertNotContains(response, "Secret")
+
+            response = c.get("/admin/cabinet/file/folder/add/")
+            self.assertContains(response, "Root")
+            self.assertNotContains(response, "Secret")
+            response = c.post(
+                "/admin/cabinet/file/folder/add/",
+                {"name": "New", "parent": hidden.pk},
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertFalse(Folder.objects.filter(name="New").exists())
+
+            response = c.get(f"/admin/cabinet/file/folder/select/?files={file.pk}")
+            self.assertContains(response, "Root")
+            self.assertNotContains(response, "Secret")
+            response = c.post(
+                "/admin/cabinet/file/folder/select/",
+                {"files": file.pk, "folder": hidden.pk},
+            )
+            self.assertEqual(response.status_code, 200)
+            file.refresh_from_db()
+            self.assertEqual(file.folder, root)
+
+            response = c.get(f"/admin/cabinet/file/{file.pk}/change/")
+            self.assertContains(response, "Root")
+            self.assertNotContains(response, "Secret")
+
     def test_search_param_empty(self):
         folder = Folder.objects.create(name="Root")
         subfolder = Folder.objects.create(name="Sub", parent=folder)

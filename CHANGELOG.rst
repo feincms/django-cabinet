@@ -11,6 +11,14 @@ Next version
   used as upload target by their pk. The new
   ``FileAdminBase.get_folder_queryset(request)`` returns the folders which
   may be used, all folders if no folder admin is registered.
+- **Security:** The folder tree, the subfolders in the file list, the parent
+  folder of the folder form, the folder of the file form and the "Move files
+  to folder" form only list the folders of ``get_folder_queryset()``, and the
+  number of files and subfolders shown for each folder only counts those of
+  the admin querysets. Before, they showed the names of all folders and
+  counted files hidden by a custom ``get_queryset()``.
+  ``get_folder_tree_queryset()`` returns ``get_folder_queryset()`` by default,
+  ``folders_annotate_counts()`` takes ``request``.
 - Offered the "Move files to folder" action only to users with the
   permission to change files. Moving files always required it, but users
   who were only allowed to view files saw the action and got a "permission

@@ -178,6 +178,9 @@ class FolderTreeWidget(forms.Widget):
 class SelectFolderForm(forms.Form):
     def __init__(self, *args, **kwargs):
         files = kwargs.pop("files")
+        folders = kwargs.pop("folders", None)
+        if folders is None:
+            folders = Folder.objects.all()
         super().__init__(*args, **kwargs)
 
         self.fields["files"] = forms.ModelMultipleChoiceField(
@@ -191,10 +194,10 @@ class SelectFolderForm(forms.Form):
             files[0].folder.ancestors(include_self=True).values_list("pk", flat=True)
         )
         self.fields["folder"] = forms.ModelChoiceField(
-            queryset=Folder.objects.all(),
+            queryset=folders,
             label=capfirst(_("folder")),
             widget=FolderTreeWidget(
-                queryset=Folder.objects.all(),
+                queryset=folders,
                 open_ids=open_ids,
             ),
             empty_label=None,
@@ -274,6 +277,7 @@ class FolderAdminMixin(admin.ModelAdmin):
 
         if request.method == "POST":
             form = FolderForm(request.POST, **kw)
+            form.fields["parent"].queryset = self.get_folder_queryset(request)
             if form.is_valid():
                 if original and form.cleaned_data.get("_delete_folder"):
                     return self._folder_form_delete(request, original)
@@ -297,6 +301,7 @@ class FolderAdminMixin(admin.ModelAdmin):
 
         else:
             form = FolderForm(**kw)
+            form.fields["parent"].queryset = self.get_folder_queryset(request)
 
         admin_form = helpers.AdminForm(
             form,
@@ -437,6 +442,7 @@ class FolderAdminMixin(admin.ModelAdmin):
         form = SelectFolderForm(
             request.POST if request.method == "POST" else None,
             files=files,
+            folders=self.get_folder_queryset(request),
         )
 
         if form.is_valid():
@@ -553,17 +559,26 @@ class FileAdminBase(FolderAdminMixin):
             results |= queryset.filter(pk=int(search_term))
         return results, may_have_duplicates
 
-    def folders_annotate_counts(self, folders):
+    def folders_annotate_counts(self, folders, request=None):
         """
-        Add direct subfolders and files counts to an iterable of folders
+        Add direct subfolders and files counts to an iterable of folders. Only
+        the subfolders and files the user may see are counted if ``request``
+        is given.
 
         Recursive traversal and summation isn't implemented as adjacency
         list-based tree traversal without common table expressions is
         expensive. We want to stay compatible even with stupid database
         engines!
         """
+        if request is None:
+            subfolders = Folder._default_manager.all()
+            files = self.model._default_manager.all()
+        else:
+            subfolders = self.get_folder_queryset(request)
+            files = self.get_queryset(request)
+
         num_subfolders = dict(
-            Folder.objects.order_by()
+            subfolders.order_by()
             .filter(parent__in=folders)
             .values("parent")
             .annotate(Count("id"))
@@ -571,7 +586,7 @@ class FileAdminBase(FolderAdminMixin):
         )
 
         num_files = dict(
-            self.model._default_manager.order_by()
+            files.order_by()
             .filter(folder__in=folders)
             .values("folder")
             .annotate(Count("id"))
@@ -590,7 +605,7 @@ class FileAdminBase(FolderAdminMixin):
         ``None`` to hide the tree. ``folder`` is the current folder or
         ``None`` in the root folder.
         """
-        return Folder.objects.all()
+        return self.get_folder_queryset(request)
 
     def _folder_tree_nodes(self, request, queryset, visible, *, ancestors=()):
         """
@@ -724,7 +739,8 @@ class FileAdminBase(FolderAdminMixin):
                 {
                     "folder": folder,
                     "folder_children": self.folders_annotate_counts(
-                        Folder.objects.filter(parent=folder)
+                        self.get_folder_queryset(request).filter(parent=folder),
+                        request=request,
                     ),
                     "folder_tree": self.folder_tree(request, folder),
                 }
@@ -754,6 +770,11 @@ class FileAdminBase(FolderAdminMixin):
         )
         response.set_cookie("cabinet_folder", folder.pk if folder else "")
         return response
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "folder" and db_field.related_model is Folder:
+            kwargs.setdefault("queryset", self.get_folder_queryset(request))
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     def add_view(self, request, form_url="", extra_context=None):
         extra_context = extra_context or {}
