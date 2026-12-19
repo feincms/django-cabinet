@@ -4,6 +4,13 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- **Security:** The views of the file admin look up files through the
+  admin's ``get_queryset()`` and folders through the queryset of the
+  registered folder admin, if there is one; before, files and folders hidden
+  by a custom ``get_queryset()`` could be moved, changed, deleted, viewed or
+  used as upload target by their pk. The new
+  ``FileAdminBase.get_folder_queryset(request)`` returns the folders which
+  may be used, all folders if no folder admin is registered.
 - Offered the "Move files to folder" action only to users with the
   permission to change files. Moving files always required it, but users
   who were only allowed to view files saw the action and got a "permission

@@ -232,6 +232,16 @@ class FolderAdminMixin(admin.ModelAdmin):
             ),
         ] + super().get_urls()
 
+    def get_folder_queryset(self, request):
+        """
+        Return the folders which may be used: the queryset of the folder admin
+        if there is one, all folders otherwise
+        """
+        folder_admin = self.admin_site._registry.get(Folder)
+        if folder_admin is not None:
+            return folder_admin.get_queryset(request)
+        return Folder._default_manager.all()
+
     def has_folder_permission(self, request, action):
         opts = Folder._meta
         codename = get_permission_codename(action, opts)
@@ -245,7 +255,7 @@ class FolderAdminMixin(admin.ModelAdmin):
 
     def folder_change(self, request, object_id):
         try:
-            folder = get_object_or_404(Folder, pk=object_id)
+            folder = get_object_or_404(self.get_folder_queryset(request), pk=object_id)
         except (ValueError, ValidationError) as exc:
             raise Http404 from exc
         with transaction.atomic(using=router.db_for_write(self.model)):
@@ -415,7 +425,7 @@ class FolderAdminMixin(admin.ModelAdmin):
             raise PermissionDenied
 
         try:
-            files = self.model._default_manager.filter(
+            files = self.get_queryset(request).filter(
                 pk__in=(request.POST.getlist("files") or request.GET.getlist("files"))
             )
             has_files = files.exists()
@@ -673,7 +683,9 @@ class FileAdminBase(FolderAdminMixin):
         if not self.has_view_or_change_permission(request):
             raise PermissionDenied
         try:
-            folder = Folder.objects.get(pk=request.GET.get("folder__id__exact"))
+            folder = self.get_folder_queryset(request).get(
+                pk=request.GET.get("folder__id__exact")
+            )
         except (Folder.DoesNotExist, ValueError, ValidationError) as exc:
             raise Http404 from exc
         queryset = self.get_folder_tree_queryset(request, folder)
@@ -704,7 +716,7 @@ class FileAdminBase(FolderAdminMixin):
         if not request.GET.get(SEARCH_VAR):
             if folder__id__exact:
                 try:
-                    folder = Folder.objects.get(pk=folder__id__exact)
+                    folder = self.get_folder_queryset(request).get(pk=folder__id__exact)
                 except (Folder.DoesNotExist, ValueError):
                     return HttpResponseRedirect("?e=1")
 
@@ -747,7 +759,11 @@ class FileAdminBase(FolderAdminMixin):
         extra_context = extra_context or {}
         if request.GET.get("folder"):
             try:
-                folder = Folder.objects.filter(pk=request.GET["folder"]).first()
+                folder = (
+                    self.get_folder_queryset(request)
+                    .filter(pk=request.GET["folder"])
+                    .first()
+                )
             except (ValueError, ValidationError):
                 folder = None
             extra_context["cabinet"] = {"folder": folder}
@@ -782,6 +798,7 @@ class FileAdminBase(FolderAdminMixin):
         if not self.has_add_permission(request):
             raise PermissionDenied
         form = UploadForm(request.POST, request.FILES)
+        form.fields["folder"].queryset = self.get_folder_queryset(request)
         if not form.is_valid():
             return JsonResponse({"success": False}, status=400)
 
@@ -797,6 +814,7 @@ class FileAdminBase(FolderAdminMixin):
         if not self.has_change_permission(request):
             raise PermissionDenied
         form = MoveForm(request.POST, files=self.get_queryset(request))
+        form.fields["folder"].queryset = self.get_folder_queryset(request)
         if not form.is_valid():
             return JsonResponse({"success": False}, status=400)
 

@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -13,6 +14,7 @@ from zipfile import ZipFile
 import django
 from django import forms
 from django.conf import settings
+from django.contrib import admin
 from django.contrib.auth.models import User
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.files.base import ContentFile
@@ -21,6 +23,7 @@ from django.test import Client, TestCase
 from django.test.utils import isolate_apps, override_settings
 from django.urls import reverse
 
+from cabinet.admin import FileAdmin
 from cabinet.base import AbstractFile, DownloadMixin, determine_accept_file_functions
 from cabinet.models import File, Folder, get_file_model
 from testapp.models import Stuff
@@ -30,6 +33,49 @@ def paginator(*, files):
     if django.VERSION < (6,):
         return f'<p class="paginator"> {files} file{"" if files == 1 else "s"} </p>'
     return f'<nav class="paginator" aria-labelledby="pagination"> <h2 id="pagination" class="visually-hidden">Pagination files</h2> {files} file{"" if files == 1 else "s"} </nav>'
+
+
+@contextmanager
+def hidden_folders(*folders):
+    """
+    Register a folder admin whose queryset doesn't contain ``folders``. The
+    admin has no URLs, so it doesn't allow anything else.
+    """
+
+    class FolderAdmin(admin.ModelAdmin):
+        def has_permission(self, request, obj=None):
+            return False
+
+        has_view_permission = has_add_permission = has_permission
+        has_change_permission = has_delete_permission = has_permission
+        has_module_permission = has_permission
+
+        def get_queryset(self, request):
+            return (
+                super()
+                .get_queryset(request)
+                .exclude(pk__in=[folder.pk for folder in folders])
+            )
+
+    admin.site.register(Folder, FolderAdmin)
+    try:
+        yield
+    finally:
+        admin.site.unregister(Folder)
+
+
+def hidden_files(*files):
+    """
+    Patch the file admin's queryset to not contain ``files``
+    """
+    get_queryset = FileAdmin.get_queryset
+    return patch.object(
+        FileAdmin,
+        "get_queryset",
+        lambda self, request: get_queryset(self, request).exclude(
+            pk__in=[file.pk for file in files]
+        ),
+    )
 
 
 class CabinetTestCase(TestCase):
@@ -729,6 +775,77 @@ class CabinetTestCase(TestCase):
         c.login(username="staff", password="staff")  # Reset permission cache
         response = c.get(f"/admin/cabinet/file/?folder__id__exact={folder.pk}")
         self.assertContains(response, 'value="move_to_folder"')
+
+    def test_files_by_pk_use_admin_queryset(self):
+        folder = Folder.objects.create(name="Root")
+        other = Folder.objects.create(name="Other")
+        hidden = File(folder=folder)
+        hidden.download_file.save("hidden.txt", ContentFile("Hello"))
+        c = self.login()
+
+        with hidden_files(hidden):
+            response = c.get(f"/admin/cabinet/file/folder/select/?files={hidden.pk}")
+            self.assertRedirects(response, "/admin/cabinet/file/")
+
+            response = c.post(
+                "/admin/cabinet/file/folder/select/",
+                {"files": hidden.pk, "folder": other.pk},
+            )
+            hidden.refresh_from_db()
+            self.assertEqual(hidden.folder, folder)
+
+    def test_folders_by_pk_use_admin_queryset(self):
+        folder = Folder.objects.create(name="Root")
+        hidden = Folder.objects.create(name="Hidden")
+        file = File(folder=folder)
+        file.download_file.save("hello.txt", ContentFile("Hello"))
+        c = self.login()
+
+        with hidden_folders(hidden):
+            response = c.get(f"/admin/cabinet/file/folder/{hidden.pk}/")
+            self.assertEqual(response.status_code, 404)
+            response = c.post(
+                f"/admin/cabinet/file/folder/{hidden.pk}/",
+                {"name": "Changed", "_delete_folder": True},
+            )
+            self.assertEqual(response.status_code, 404)
+            hidden.refresh_from_db()
+            self.assertEqual(hidden.name, "Hidden")
+
+            response = c.get(f"/admin/cabinet/file/?folder__id__exact={hidden.pk}")
+            self.assertRedirects(response, "/admin/cabinet/file/?e=1")
+
+            response = c.get(
+                f"/admin/cabinet/file/folder-tree/?folder__id__exact={hidden.pk}"
+            )
+            self.assertEqual(response.status_code, 404)
+
+            response = c.get(f"/admin/cabinet/file/add/?folder={hidden.pk}")
+            self.assertIsNone(response.context["cabinet"]["folder"])
+
+            response = c.post(
+                "/admin/cabinet/file/upload/",
+                {"folder": hidden.pk, "file": ContentFile(b"Hi", name="hi.txt")},
+            )
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(File.objects.count(), 1)
+
+            response = c.post(
+                "/admin/cabinet/file/move/",
+                {"files": file.pk, "folder": hidden.pk},
+            )
+            self.assertEqual(response.status_code, 400)
+            file.refresh_from_db()
+            self.assertEqual(file.folder, folder)
+
+        # Without a registered folder admin all folders may be used
+        response = c.post(
+            "/admin/cabinet/file/move/",
+            {"files": file.pk, "folder": hidden.pk},
+        )
+        self.assertEqual(response.status_code, 200)
+        file.refresh_from_db()
+        self.assertEqual(file.folder, hidden)
 
     def test_search_param_empty(self):
         folder = Folder.objects.create(name="Root")
