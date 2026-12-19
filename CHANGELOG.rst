@@ -4,6 +4,11 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- Offered the "Move files to folder" action only to users with the
+  permission to change files. Moving files always required it, but users
+  who were only allowed to view files saw the action and got a "permission
+  denied" error.
+
 0.26 (2026-12-14)
 ~~~~~~~~~~~~~~~~~
 

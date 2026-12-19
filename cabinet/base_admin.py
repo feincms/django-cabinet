@@ -398,7 +398,7 @@ class FolderAdminMixin(admin.ModelAdmin):
             "{}{}{}".format(url, "?" if querydict else "", urlencode(sorted(querydict)))
         )
 
-    @admin.action(description=_("Move files to folder"))
+    @admin.action(description=_("Move files to folder"), permissions=["change"])
     def move_to_folder(self, request, queryset):
         params = sorted(("files", item.id) for item in queryset)
         return HttpResponseRedirect(

@@ -700,6 +700,36 @@ class CabinetTestCase(TestCase):
         file.refresh_from_db()
         self.assertEqual(file.folder, folder)
 
+    def test_move_to_folder_action_requires_change_permission(self):
+        from django.contrib.auth.models import Permission
+
+        folder = Folder.objects.create(name="Root")
+        file = File(folder=folder)
+        file.download_file.save("hello.txt", ContentFile("Hello"))
+        user = User(username="staff", is_staff=True)
+        user.set_password("staff")
+        user.save()
+        user.user_permissions.set(
+            Permission.objects.filter(
+                content_type__app_label="cabinet", codename="view_file"
+            )
+        )
+        c = Client()
+        c.login(username="staff", password="staff")
+
+        response = c.get(f"/admin/cabinet/file/?folder__id__exact={folder.pk}")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'value="move_to_folder"')
+
+        user.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="cabinet", codename="change_file"
+            )
+        )
+        c.login(username="staff", password="staff")  # Reset permission cache
+        response = c.get(f"/admin/cabinet/file/?folder__id__exact={folder.pk}")
+        self.assertContains(response, 'value="move_to_folder"')
+
     def test_search_param_empty(self):
         folder = Folder.objects.create(name="Root")
         subfolder = Folder.objects.create(name="Sub", parent=folder)
