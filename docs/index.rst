@@ -127,6 +127,26 @@ allows directly uploading files inline without having to open the
 files.
 
 
+Serving uploaded files safely
+=============================
+
+django-cabinet accepts files of any type, as it should: PDFs, office
+documents, SVG graphics and so on. Everybody with the permission to add
+files can therefore upload HTML or SVG files containing JavaScript. If they
+are served from the site's own domain with their content type, browsers run
+that JavaScript as part of the site, with access to the cookies of everybody
+who opens the file. The same holds for every other way users can upload
+files, which is why Django's documentation on `user-uploaded content
+<https://docs.djangoproject.com/en/stable/topics/security/#user-uploaded-content>`__
+recommends:
+
+- Serving ``MEDIA_URL`` from a separate domain (not a subdomain of the
+  site), for example a storage bucket or a CDN.
+- Otherwise, letting the web server send ``X-Content-Type-Options: nosniff``
+  and ``Content-Security-Policy: sandbox`` (or
+  ``Content-Disposition: attachment``) for everything below ``MEDIA_URL``.
+
+
 Using django-cabinet as a CKEditor filebrowser
 ==============================================
 

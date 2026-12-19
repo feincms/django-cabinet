@@ -19,6 +19,8 @@ Next version
   counted files hidden by a custom ``get_queryset()``.
   ``get_folder_tree_queryset()`` returns ``get_folder_queryset()`` by default,
   ``folders_annotate_counts()`` takes ``request``.
+- Documented how to serve uploaded files safely; django-cabinet accepts files
+  of any type, including HTML and SVG files with JavaScript.
 - Offered the "Move files to folder" action only to users with the
   permission to change files. Moving files always required it, but users
   who were only allowed to view files saw the action and got a "permission
