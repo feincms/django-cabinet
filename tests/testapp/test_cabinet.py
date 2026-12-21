@@ -42,6 +42,7 @@ def hidden_folders(*folders):
     admin has no URLs, so it doesn't allow anything else.
     """
 
+    @admin.register(Folder)
     class FolderAdmin(admin.ModelAdmin):
         def has_permission(self, request, obj=None):
             return False
@@ -57,7 +58,6 @@ def hidden_folders(*folders):
                 .exclude(pk__in=[folder.pk for folder in folders])
             )
 
-    admin.site.register(Folder, FolderAdmin)
     try:
         yield
     finally:
