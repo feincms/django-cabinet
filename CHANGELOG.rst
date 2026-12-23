@@ -4,6 +4,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+0.27 (2026-12-23)
+~~~~~~~~~~~~~~~~~
+
 - **Security:** The views of the file admin look up files through the
   admin's ``get_queryset()`` and folders through the queryset of the
   registered folder admin, if there is one; before, files and folders hidden
