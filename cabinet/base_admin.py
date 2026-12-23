@@ -746,15 +746,22 @@ class FileAdminBase(FolderAdminMixin):
                 }
             )
             if cabinet_context["folder_tree"] is not None:
-                favorites = self.favorite_folders(
-                    request, self.get_folder_tree_queryset(request, folder)
-                )
+                tree_queryset = self.get_folder_tree_queryset(request, folder)
+                favorites = self.favorite_folders(request, tree_queryset)
+                favorite_ids = {f["folder"].pk for f in favorites}
+                for f in cabinet_context["folder_children"]:
+                    f.is_favorite = f.pk in favorite_ids
                 cabinet_context.update(
                     {
                         "favorites": favorites,
                         "favorites_cookie": self.favorites_cookie_name(request),
-                        "is_favorite": folder is not None
-                        and any(f["folder"].pk == folder.pk for f in favorites),
+                        "is_favorite": folder is not None and folder.pk in favorite_ids,
+                        # Favorites are restricted to the folders in the tree
+                        "favorite_candidates": set(
+                            tree_queryset.filter(parent=folder).values_list(
+                                "pk", flat=True
+                            )
+                        ),
                     }
                 )
 

@@ -187,7 +187,7 @@ form .aligned .cabinet-folder-tree ul {
   font-weight: bold;
 }
 
-/* Star next to the folder title for adding or removing favorites */
+/* Star next to the folder title and in the folder list for adding or removing favorites */
 .cabinet-favorite {
   border: 0;
   padding: 0;

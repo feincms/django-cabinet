@@ -1171,7 +1171,19 @@ class CabinetTestCase(TestCase):
         c.cookies["cabinet_favorites_0"] = str(sub.pk)
         response = c.get("/admin/cabinet/file/")
         self.assertNotContains(response, "<h2>Favorites</h2>")
-        self.assertNotContains(response, "data-cabinet-favorite=")
+        self.assertNotContains(response, 'aria-pressed="true"')
+
+        # The folders in the list have a star too
+        c.cookies[cookie] = str(other.pk)
+        response = c.get("/admin/cabinet/file/")
+        for folder, pressed in [(root, "false"), (other, "true")]:
+            self.assertContains(
+                response,
+                f'data-cabinet-favorite="{folder.pk}"'
+                f' data-cabinet-favorites-cookie="{cookie}" aria-pressed="{pressed}"',
+                1,
+            )
+        self.assertNotContains(response, f'data-cabinet-favorite="{sub.pk}"')
 
         # Favorites are restricted to the folders in the tree
         c.cookies[cookie] = f"{sub.pk}.{other.pk}"
@@ -1181,6 +1193,7 @@ class CabinetTestCase(TestCase):
         ):
             response = c.get("/admin/cabinet/file/")
         self.assertContains(response, ">Root / Sub</a>")
+        self.assertContains(response, f'data-cabinet-favorite="{root.pk}"')
         self.assertNotContains(response, f'data-cabinet-favorite="{other.pk}"')
 
         # No favorites when searching

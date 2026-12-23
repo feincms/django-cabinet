@@ -25,6 +25,8 @@ Next version
   permission to change files. Moving files always required it, but users
   who were only allowed to view files saw the action and got a "permission
   denied" error.
+- Added the star for adding or removing favorites to the folders in the file
+  list too, not only next to the title of the current folder.
 
 0.26 (2026-12-14)
 ~~~~~~~~~~~~~~~~~

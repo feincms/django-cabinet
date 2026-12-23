@@ -24,11 +24,7 @@
 {% if cabinet.folder and cabinet.favorites_cookie %}
 <h1>
   {{ title }}
-  {% if cabinet.is_favorite %}
-  <button type="button" class="cabinet-favorite" data-cabinet-favorite="{{ cabinet.folder.pk }}" data-cabinet-favorites-cookie="{{ cabinet.favorites_cookie }}" aria-pressed="true" title="{% trans 'Remove from favorites' %}">★</button>
-  {% else %}
-  <button type="button" class="cabinet-favorite" data-cabinet-favorite="{{ cabinet.folder.pk }}" data-cabinet-favorites-cookie="{{ cabinet.favorites_cookie }}" aria-pressed="false" title="{% trans 'Add to favorites' %}">☆</button>
-  {% endif %}
+  {% include "admin/cabinet/file/favorite_button.html" with folder=cabinet.folder is_favorite=cabinet.is_favorite %}
 </h1>
 {% else %}
 {{ block.super }}
@@ -132,6 +128,9 @@
       </td>
       <th class="field-admin_file_name">
         <a href="?{{ cabinet.querystring }}&amp;folder__id__exact={{ f.id }}">{{ f }}</a>
+        {% if f.pk in cabinet.favorite_candidates %}
+        {% include "admin/cabinet/file/favorite_button.html" with folder=f is_favorite=f.is_favorite %}
+        {% endif %}
       </th>
       <td class="field-admin_details">
         <small>
