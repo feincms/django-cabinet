@@ -27,6 +27,8 @@ Next version
   denied" error.
 - Added the star for adding or removing favorites to the folders in the file
   list too, not only next to the title of the current folder.
+- Dropped support for Django 3.2; current versions of django-tree-queries do
+  not work with it anymore.
 
 0.26 (2026-12-14)
 ~~~~~~~~~~~~~~~~~
