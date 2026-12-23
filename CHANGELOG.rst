@@ -4,6 +4,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+0.27.1 (2026-12-23)
+~~~~~~~~~~~~~~~~~~~
+
 - Made the favorite stars larger and drew them as SVG icons; the star
   characters were tiny with some fonts.
 
