@@ -4,6 +4,8 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- Tweaked the position and size of the favorite stars.
+
 0.27.1 (2026-12-23)
 ~~~~~~~~~~~~~~~~~~~
 

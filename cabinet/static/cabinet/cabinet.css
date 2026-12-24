@@ -195,10 +195,12 @@ form .aligned .cabinet-folder-tree ul {
   padding: 0;
   background: none;
   color: var(--link-fg, #447e9b);
-  font-size: 1.5em;
+  font-size: 1em;
   line-height: 1;
   vertical-align: middle;
   cursor: pointer;
+  position: relative;
+  top: -1px;
 }
 .cabinet-favorite::before {
   content: "";
@@ -215,7 +217,7 @@ form .aligned .cabinet-folder-tree ul {
 }
 /* The text in the list is smaller than the title */
 #result_list .cabinet-favorite {
-  font-size: 2em;
+  font-size: 1.5em;
 }
 .cabinet-favorite:hover,
 .cabinet-favorite:focus {
